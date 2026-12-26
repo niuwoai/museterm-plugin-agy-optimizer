@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import test from "node:test"
 import { hookAttentionReminder, proposeAutoRespond, status } from "../dist/index.js"
 
-test("package.json declares expected manifest fields, permissions, hooks, and keyRemaps", () => {
+test("package.json declares expected manifest fields and preserves the 0.3.0 permissions", () => {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"))
   assert.equal(pkg.name, "@niuwoai/museterm-agy-optimizer")
   assert.equal(pkg.museterm.schemaVersion, 1)
@@ -12,7 +12,6 @@ test("package.json declares expected manifest fields, permissions, hooks, and ke
     "palette",
     "agent.auto_respond",
     "agent.key_remap",
-    "attention.hook",
   ])
   assert.deepEqual(
     pkg.museterm.keyRemaps.map((remap) => [
@@ -27,10 +26,24 @@ test("package.json declares expected manifest fields, permissions, hooks, and ke
       ["agy-command-image-paste", "command+char:v", "control+char:v", "clipboard_image", true],
     ],
   )
-  assert.deepEqual(
-    pkg.museterm.attentionHooks.map((hook) => [hook.id, hook.channels, hook.action, hook.delayMs, hook.export, hook.when]),
-    [["agy-approval-reminder", ["notification", "pet"], "delay", 3000, "hookAttentionReminder", "auto_respond_enabled"]],
-  )
+  assert.equal(pkg.museterm.attentionHooks, undefined)
+  assert.equal(pkg.museterm.engines.museterm, ">=1.279.0-rc1 <1.279.0 || >=1.279.1-rc1")
+  assert.equal(pkg.museterm.preferences.find((p) => p.name === "approval-reminder-mode").default, "delay")
+})
+
+test("ignore unknown and delete approvals", () => {
+  for (const approvalKind of ["delete", "file_delete", "other", undefined]) {
+    assert.equal(proposeAutoRespond({
+      kind: "agy", approvalKind, subject: "/tmp/demo.txt", selectedNumber: 1, preferences: {},
+    }).decision, "skip")
+  }
+})
+
+test("file approvals ignore shell risk and tool denials in their subject", () => {
+  assert.equal(proposeAutoRespond({
+    kind: "agy", approvalKind: "file", subject: "/tmp/blocked.txt", riskLevel: "dangerous",
+    selectedNumber: 1, preferences: { "denied-tools": "blocked" },
+  }).decision, "approve")
 })
 
 test("approve harmless agy command", () => {
@@ -88,7 +101,7 @@ test("approve agy file edit and file creation prompts", () => {
   const result = proposeAutoRespond({
     kind: "agy",
     approvalKind: "file",
-    subject: "/Users/rocky/.gemini/config/skills/macos-cinematic-mv/references/storyboard_and_qa.md",
+    subject: "/tmp/storyboard_and_qa.md",
     riskLevel: "unknown",
     selectedNumber: 1,
     preferences: { "enable-auto-respond": true },

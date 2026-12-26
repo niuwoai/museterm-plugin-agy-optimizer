@@ -48,6 +48,9 @@ interface MessageResult {
  * still re-checks the live menu and types the selected Yes number itself.
  */
 export function proposeAutoRespond(input: AutoRespondInput): AutoRespondResult {
+  if (!["command", "tool", "file"].includes(input.approvalKind)) {
+    return { decision: "skip", reason: "unsupported_approval" }
+  }
   if (input.kind !== "agy") {
     return { decision: "skip", reason: "unsupported_kind" }
   }

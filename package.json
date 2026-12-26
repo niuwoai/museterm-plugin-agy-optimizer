@@ -1,7 +1,7 @@
 {
   "name": "@niuwoai/museterm-agy-optimizer",
-  "version": "0.5.0",
-  "description": "Antigravity (agy) optimizer: command/tool/file approval auto-respond proposals, delayed/hooked approval notifications & pet reminders, and Option+V / Command+V to Ctrl+V clipboard image paste with uploading gallery preview.",
+  "version": "0.5.0-rc1",
+  "description": "Antigravity (agy) optimizer: command/tool/file approval auto-respond proposals, host-managed approval notifications & pet reminders, and Option+V / Command+V to Ctrl+V clipboard image paste with uploading gallery preview.",
   "license": "LicenseRef-MuseTerm-Proprietary",
   "repository": {
     "type": "git",
@@ -22,14 +22,14 @@
   "museterm": {
     "schemaVersion": 1,
     "engines": {
-      "museterm": ">=1.274.5"
+      "museterm": ">=1.279.0-rc1 <1.279.0 || >=1.279.1-rc1"
     },
     "entry": "dist/index.js",
     "displayName": {
       "en": "AGY Optimizer",
       "zh-Hans": "AGY 优化器"
     },
-    "permissions": ["palette", "agent.auto_respond", "agent.key_remap", "attention.hook"],
+    "permissions": ["palette", "agent.auto_respond", "agent.key_remap"],
     "preferences": [
       {
         "name": "enable-auto-respond",
@@ -73,8 +73,8 @@
           },
           {
             "title": {
-              "en": "Notify immediately (no hook)",
-              "zh-Hans": "立即提醒（不拦截）"
+              "en": "Notify immediately",
+              "zh-Hans": "立即提醒"
             },
             "value": "off"
           }
@@ -112,20 +112,6 @@
         "id": "agy-default",
         "kinds": ["agy"],
         "export": "proposeAutoRespond",
-        "priority": 100
-      }
-    ],
-    "attentionHooks": [
-      {
-        "id": "agy-approval-reminder",
-        "channels": ["notification", "pet"],
-        "kinds": ["agy"],
-        "attentionKinds": ["approval"],
-        "action": "delay",
-        "delayMs": 3000,
-        "export": "hookAttentionReminder",
-        "when": "auto_respond_enabled",
-        "preference": "enable-auto-respond",
         "priority": 100
       }
     ],
