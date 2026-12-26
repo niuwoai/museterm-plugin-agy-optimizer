@@ -1,0 +1,155 @@
+{
+  "name": "@niuwoai/museterm-agy-optimizer",
+  "version": "0.5.0",
+  "description": "Antigravity (agy) optimizer: command/tool/file approval auto-respond proposals, delayed/hooked approval notifications & pet reminders, and Option+V / Command+V to Ctrl+V clipboard image paste with uploading gallery preview.",
+  "license": "LicenseRef-MuseTerm-Proprietary",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niuwoai/museterm-plugin-agy-optimizer.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/propose.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  },
+  "museterm": {
+    "schemaVersion": 1,
+    "engines": {
+      "museterm": ">=1.274.5"
+    },
+    "entry": "dist/index.js",
+    "displayName": {
+      "en": "AGY Optimizer",
+      "zh-Hans": "AGY 优化器"
+    },
+    "permissions": ["palette", "agent.auto_respond", "agent.key_remap", "attention.hook"],
+    "preferences": [
+      {
+        "name": "enable-auto-respond",
+        "type": "boolean",
+        "title": {
+          "en": "Enable AGY approval auto-respond",
+          "zh-Hans": "启用 AGY 自动应答"
+        },
+        "default": true
+      },
+      {
+        "name": "enable-image-paste",
+        "type": "boolean",
+        "title": {
+          "en": "Map Option+V / Command+V to Ctrl+V and preview uploading clipboard images",
+          "zh-Hans": "贴图时将 Alt+V / Command+V 转为 Ctrl+V，并在右侧显示上传中图片预览"
+        },
+        "default": true
+      },
+      {
+        "name": "approval-reminder-mode",
+        "type": "dropdown",
+        "title": {
+          "en": "Approval notification & pet reminder handling",
+          "zh-Hans": "审批通知与桌面宠物提醒策略"
+        },
+        "data": [
+          {
+            "title": {
+              "en": "Delay 3s (cancel if auto-confirmed)",
+              "zh-Hans": "延迟 3 秒（自动确认则取消提醒）"
+            },
+            "value": "delay"
+          },
+          {
+            "title": {
+              "en": "Suppress while auto-respond is enabled",
+              "zh-Hans": "自动应答开启时静默审批提醒"
+            },
+            "value": "suppress"
+          },
+          {
+            "title": {
+              "en": "Notify immediately (no hook)",
+              "zh-Hans": "立即提醒（不拦截）"
+            },
+            "value": "off"
+          }
+        ],
+        "default": "delay"
+      },
+      {
+        "name": "denied-tools",
+        "type": "text",
+        "title": {
+          "en": "Extra denied MCP tools (comma or newline separated)",
+          "zh-Hans": "额外拒绝的 MCP 工具（逗号或换行分隔）"
+        },
+        "default": ""
+      }
+    ],
+    "commands": [
+      {
+        "id": "status",
+        "title": {
+          "en": "AGY Optimizer status",
+          "zh-Hans": "AGY 优化器状态"
+        },
+        "subtitle": {
+          "en": "Show active AGY auto-respond and image-paste optimizations",
+          "zh-Hans": "查看 AGY 自动应答与贴图优化状态"
+        },
+        "symbol": "sparkles",
+        "priority": 10,
+        "export": "status"
+      }
+    ],
+    "autoRespondProviders": [
+      {
+        "id": "agy-default",
+        "kinds": ["agy"],
+        "export": "proposeAutoRespond",
+        "priority": 100
+      }
+    ],
+    "attentionHooks": [
+      {
+        "id": "agy-approval-reminder",
+        "channels": ["notification", "pet"],
+        "kinds": ["agy"],
+        "attentionKinds": ["approval"],
+        "action": "delay",
+        "delayMs": 3000,
+        "export": "hookAttentionReminder",
+        "when": "auto_respond_enabled",
+        "preference": "enable-auto-respond",
+        "priority": 100
+      }
+    ],
+    "keyRemaps": [
+      {
+        "id": "agy-image-paste",
+        "kinds": ["agy"],
+        "from": "option+char:v",
+        "to": "control+char:v",
+        "when": "clipboard_image",
+        "galleryUploadPreview": true,
+        "preference": "enable-image-paste",
+        "priority": 100
+      },
+      {
+        "id": "agy-command-image-paste",
+        "kinds": ["agy"],
+        "from": "command+char:v",
+        "to": "control+char:v",
+        "when": "clipboard_image",
+        "galleryUploadPreview": true,
+        "preference": "enable-image-paste",
+        "priority": 100
+      }
+    ]
+  }
+}
